@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقع الملاحظات المشتركة</title>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+.card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+h2 { color: #333; margin-bottom: 20px; }
+input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+button:hover { background-color: #0056b3; }
+.error { color: red; font-size: 14px; margin-top: -5px; margin-bottom: 10px; display: none; }
+#notes-section { display: none; max-width: 600px; }
+.note-item { background: #fff3cd; border-right: 5px solid #ffc107; padding: 15px; margin-top: 15px; border-radius: 4px; text-align: right; word-wrap: break-word; font-size: 16px; }
+.notes-list { max-height: 300px; overflow-y: auto; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div id="login-section" class="card">
+<h2>تسجيل الدخول للموقع</h2>
+<input type="text" id="username" placeholder="اسم المستخدم">
+<input type="password" id="password" placeholder="كلمة السر">
+<div id="login-error" class="error">اسم المستخدم أو كلمة السر غير صحيحة!</div>
+<button onclick="checkLogin()">دخول</button>
+</div>
+
+<div id="notes-section" class="card">
+<h2>لوحة الملاحظات المشتركة</h2>
+<textarea id="note-text" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
+<button onclick="addNote()">حفظ ونشر الملاحظة</button>
+
+<div class="notes-list" id="notes-container">
+</div>
+</div>
+
+<script>
+// التحقق من تسجيل الدخول في كل مرة يتم فيها فتح أو تحديث الصفحة
+window.onload = function() {
+document.getElementById('login-section').style.display = 'block';
+document.getElementById('notes-section').style.display = 'none';
+};
+
+function checkLogin() {
+const userInp = document.getElementById('username').value;
+const passInp = document.getElementById('password').value;
+const errorDiv = document.getElementById('login-error');
+
+// البيانات المطلوبة: اسم المستخدم 047828835 وكلمة السر 6437
+if (userInp === "047828835" && passInp === "6437") {
+errorDiv.style.display = "none";
+document.getElementById('login-section').style.display = 'none';
+document.getElementById('notes-section').style.display = 'block';
+loadNotes(); // تحميل الملاحظات بعد الدخول
+} else {
+errorDiv.style.display = "block";
+}
+}
+
+// دالة لجلب الملاحظات المحفوظة وعرضها
+function loadNotes() {
+const container = document.getElementById('notes-container');
+container.innerHTML = '';
+let notes = JSON.parse(localStorage.getItem('sharedNotes')) || [];
+
+notes.forEach(note => {
+const noteDiv = document.createElement('div');
+noteDiv.className = 'note-item';
+noteDiv.innerText = note;
+container.appendChild(noteDiv);
+});
+}
+
+// دالة لإضافة ملاحظة جديدة وحفظها
+function addNote() {
+const txtArea = document.getElementById('note-text');
+const noteValue = txtArea.value.trim();
+
+if (noteValue === '') {
+alert('الرجاء كتابة شيء أولاً!');
+return;
+}
+
+let notes = JSON.parse(localStorage.getItem('sharedNotes')) || [];
+notes.unshift(noteValue); // إضافة الملاحظة الجديدة في الأعلى
+localStorage.setItem('sharedNotes', JSON.stringify(notes));
+
+txtArea.value = ''; // تفريغ المربع بعد الحفظ
+loadNotes(); // إعادة تحديث القائمة وعرضها
+}
+</script>
+</body>
+</html>
